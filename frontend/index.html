@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Care Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5EEE1;
+    --card: #FFFCF6;
+    --card-soft: #FBF5EA;
+    --ink: #3B3229;
+    --muted: #8A7B68;
+    --line: #E7DBC4;
+    --sage: #6E8C68;
+    --sage-deep: #56714F;
+    --plum: #9C7C93;
+    --gold: #C99A4A;
+    --sky: #6B7C93;
+    --danger: #B5564A;
+    --shadow: 0 6px 20px -8px rgba(80, 60, 30, 0.25);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 10% 5%, rgba(255,255,255,0.5), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(110,140,104,0.06), transparent 45%);
+    color: var(--ink);
+    margin: 0;
+    padding: 28px 16px 60px;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 640px; margin: 0 auto; }
+
+  header.page-head { text-align: center; margin-bottom: 6px; }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: 2rem;
+    margin: 0 0 2px;
+    letter-spacing: -0.01em;
+  }
+  .sub { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+  /* Signature element: a soft, calm pulse-wave divider */
+  .pulse-divider {
+    width: 100%;
+    height: 28px;
+    margin: 14px 0 24px;
+    opacity: 0.55;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+
+  form.card { display: grid; gap: 12px; }
+
+  label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  input[type="text"], input[type="date"], input[type="password"], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: var(--card-soft);
+    color: var(--ink);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--sage);
+    outline-offset: 1px;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  input[type="file"] {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  button {
+    background: var(--sage);
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.05s ease, opacity 0.15s ease;
+  }
+  button:hover { opacity: 0.92; }
+  button:active { transform: scale(0.98); }
+  button.secondary { background: var(--card-soft); color: var(--ink); border: 1px solid var(--line); }
+  button.danger { background: var(--card-soft); color: var(--danger); border: 1px solid var(--line); }
+  button.small { padding: 6px 12px; font-size: 0.8rem; font-weight: 700; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .error {
+    color: var(--danger);
+    font-size: 0.85rem;
+    background: #FBEDEA;
+    border: 1px solid #F1CFC7;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: none;
+  }
+  .error.show { display: block; }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 16px;
+  }
+  .filters .field { flex: 1 1 130px; min-width: 110px; }
+  .filters label { margin-bottom: 3px; }
+  .filters button { white-space: nowrap; }
+
+  .entry {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: white;
+  }
+  .tag.note { background: var(--sage); }
+  .tag.med { background: var(--plum); }
+  .tag.vital { background: var(--gold); }
+  .tag.question { background: var(--sky); }
+
+  .date { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .note-text { white-space: pre-wrap; line-height: 1.5; font-size: 0.97rem; }
+
+  .entry-photo {
+    margin-top: 10px;
+    max-width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .entry-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .edit-form { display: grid; gap: 8px; }
+  .edit-form .row { grid-template-columns: 1fr 1fr; }
+
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+  }
+
+  .lightbox {
+    position: fixed; inset: 0;
+    background: rgba(30, 24, 16, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 50;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 12px; }
+
+  .auth-gate {
+    position: fixed; inset: 0;
+    background: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .auth-gate .card { max-width: 360px; width: 100%; }
+  .auth-gate p { color: var(--muted); font-size: 0.88rem; margin-top: 0; }
+
+  footer.hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="auth-gate" id="auth-gate">
+  <div class="card">
+    <h1 style="font-size:1.3rem;">Welcome back</h1>
+    <p>Enter your Care Log key to open your entries. This is the token you set as <code>CARE_LOG_TOKEN</code> on the server (default is <code>changeme</code>).</p>
+    <input type="password" id="auth-token-input" placeholder="Your key" autocomplete="off" />
+    <div style="height:8px;"></div>
+    <button id="auth-submit" type="button">Unlock</button>
+    <div class="error" id="auth-error">That key didn't work — check the server's CARE_LOG_TOKEN and try again.</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="page-head">
+    <h1>Care Log</h1>
+    <p class="sub">A quiet place to keep track, one day at a time.</p>
+  </header>
+
+  <svg class="pulse-divider" viewBox="0 0 600 28" preserveAspectRatio="none">
+    <path d="M0,14 C40,14 40,6 70,6 C100,6 100,22 130,22 C160,22 165,4 190,4 C215,4 220,20 245,14 C400,14 450,14 600,14"
+          fill="none" stroke="#6E8C68" stroke-width="2.5" stroke-linecap="round" />
+  </svg>
+
+  <form class="card" id="entry-form">
+    <div class="row">
+      <div>
+        <label for="entry_date">Date</label>
+        <input type="date" id="entry_date" required />
+      </div>
+      <div>
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="note">Note</option>
+          <option value="med">Medication</option>
+          <option value="vital">Vital sign</option>
+          <option value="question">Question for doctors</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label for="note">Details</label>
+      <textarea id="note" required placeholder="What happened, or what to ask..."></textarea>
+    </div>
+    <div>
+      <label for="photo">Photo (optional)</label>
+      <input type="file" id="photo" accept="image/png,image/jpeg,image/webp,image/gif" />
+    </div>
+    <button type="submit">Add entry</button>
+    <div class="error" id="form-error"></div>
+  </form>
+
+  <div class="card filters">
+    <div class="field">
+      <label for="filter-q">Search</label>
+      <input type="text" id="filter-q" placeholder="Search notes..." />
+    </div>
+    <div class="field">
+      <label for="filter-category">Category</label>
+      <select id="filter-category">
+        <option value="">All</option>
+        <option value="note">Note</option>
+        <option value="med">Medication</option>
+        <option value="vital">Vital sign</option>
+        <option value="question">Question</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="filter-from">From</label>
+      <input type="date" id="filter-from" />
+    </div>
+    <div class="field">
+      <label for="filter-to">To</label>
+      <input type="date" id="filter-to" />
+    </div>
+    <button class="secondary" id="clear-filters" type="button">Clear</button>
+  </div>
+
+  <div id="entries"></div>
+
+  <footer class="hint">API: <span id="api-base-label"></span></footer>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <img id="lightbox-img" src="" alt="Entry photo, enlarged" />
+</div>
+
+<script>
+  const API_BASE = "http://127.0.0.1:8000";
+  document.getElementById("api-base-label").textContent = API_BASE;
+
+  let token = localStorage.getItem("careLogToken") || "";
+
+  const authGate = document.getElementById("auth-gate");
+  const authInput = document.getElementById("auth-token-input");
+  const authError = document.getElementById("auth-error");
+
+  function showGate() {
+    authGate.style.display = "flex";
+    authInput.value = "";
+    authInput.focus();
+  }
+  function hideGate() {
+    authGate.style.display = "none";
+  }
+
+  document.getElementById("auth-submit").addEventListener("click", async () => {
+    const candidate = authInput.value.trim();
+    if (!candidate) return;
+    token = candidate;
+    const ok = await testToken();
+    if (ok) {
+      localStorage.setItem("careLogToken", token);
+      authError.classList.remove("show");
+      hideGate();
+      fetchEntries();
+    } else {
+      authError.classList.add("show");
+    }
+  });
+  authInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("auth-submit").click();
+  });
+
+  async function testToken() {
+    try {
+      const res = await fetch(`${API_BASE}/entries`, { headers: authHeaders() });
+      return res.status !== 401;
+    } catch {
+      return false;
+    }
+  }
+
+  function authHeaders(extra = {}) {
+    return { "X-API-Key": token, ...extra };
+  }
+
+  if (token) {
+    hideGate();
+  } else {
+    showGate();
+  }
+
+  // ---------------------------------------------------------------------
+
+  const form = document.getElementById("entry-form");
+  const entriesEl = document.getElementById("entries");
+  const formError = document.getElementById("form-error");
+  const filterQ = document.getElementById("filter-q");
+  const filterCategory = document.getElementById("filter-category");
+  const filterFrom = document.getElementById("filter-from");
+  const filterTo = document.getElementById("filter-to");
+
+  document.getElementById("entry_date").value = new Date().toISOString().slice(0, 10);
+
+  function showFormError(msg) {
+    formError.textContent = msg;
+    formError.classList.add("show");
+  }
+  function clearFormError() {
+    formError.textContent = "";
+    formError.classList.remove("show");
+  }
+
+  async function parseApiError(res) {
+    try {
+      const data = await res.json();
+      if (data.detail) {
+        if (Array.isArray(data.detail)) {
+          // FastAPI validation errors come back as a list of {loc, msg, ...}
+          return data.detail.map(d => `${d.loc?.slice(-1)[0] || "field"}: ${d.msg}`).join("; ");
+        }
+        return data.detail;
+      }
+    } catch {}
+    return `Server responded ${res.status}`;
+  }
+
+  async function apiFetch(path, options = {}) {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers: { ...authHeaders(options.headers?.["Content-Type"] ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) },
+    });
+    if (res.status === 401) {
+      localStorage.removeItem("careLogToken");
+      token = "";
+      showGate();
+      throw new Error("Session expired. Please re-enter your key.");
+    }
+    return res;
+  }
+
+  async function fetchEntries() {
+    clearFormError();
+    const params = new URLSearchParams();
+    if (filterCategory.value) params.set("category", filterCategory.value);
+    if (filterFrom.value) params.set("date_from", filterFrom.value);
+    if (filterTo.value) params.set("date_to", filterTo.value);
+    if (filterQ.value.trim()) params.set("q", filterQ.value.trim());
+
+    try {
+      const res = await apiFetch(`/entries?${params}`);
+      if (!res.ok) throw new Error(await parseApiError(res));
+      renderEntries(await res.json());
+    } catch (err) {
+      entriesEl.innerHTML = `<div class="error show">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function categoryLabel(cat) {
+    return { note: "Note", med: "Medication", vital: "Vital sign", question: "Question" }[cat] || cat;
+  }
+
+  function renderEntries(entries) {
+    if (entries.length === 0) {
+      entriesEl.innerHTML = `<div class="empty">Nothing here yet — the first entry is just above.</div>`;
+      return;
+    }
+    entriesEl.innerHTML = entries.map(e => `
+      <div class="entry" data-id="${e.id}">
+        <div class="view-mode">
+          <div class="entry-top">
+            <span class="tag ${e.category}">${categoryLabel(e.category)}</span>
+            <span class="date">${e.entry_date}</span>
+          </div>
+          <div class="note-text">${escapeHtml(e.note)}</div>
+          ${e.image_path ? `<img class="entry-photo" src="${API_BASE}/uploads/${e.image_path}" alt="Photo attached to entry" />` : ""}
+          <div class="entry-actions">
+            <button class="secondary small edit-btn" data-id="${e.id}">Edit</button>
+            <button class="danger small delete-btn" data-id="${e.id}">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    entriesEl.querySelectorAll(".delete-btn").forEach(btn => {
+      btn.addEventListener("click", () => deleteEntry(btn.dataset.id));
+    });
+    entriesEl.querySelectorAll(".edit-btn").forEach(btn => {
+      btn.addEventListener("click", () => startEdit(btn.dataset.id, entries));
+    });
+    entriesEl.querySelectorAll(".entry-photo").forEach(img => {
+      img.addEventListener("click", () => openLightbox(img.src));
+    });
+  }
+
+  function startEdit(id, entries) {
+    const entry = entries.find(e => String(e.id) === String(id));
+    const container = entriesEl.querySelector(`.entry[data-id="${id}"]`);
+    container.innerHTML = `
+      <div class="edit-form">
+        <div class="row">
+          <div>
+            <label>Date</label>
+            <input type="date" class="edit-date" value="${entry.entry_date}" />
+          </div>
+          <div>
+            <label>Category</label>
+            <select class="edit-category">
+              ${["note", "med", "vital", "question"].map(c =>
+                `<option value="${c}" ${c === entry.category ? "selected" : ""}>${categoryLabel(c)}</option>`
+              ).join("")}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Details</label>
+          <textarea class="edit-note">${escapeHtml(entry.note)}</textarea>
+        </div>
+        <div>
+          <label>Replace photo (optional)</label>
+          <input type="file" class="edit-photo" accept="image/png,image/jpeg,image/webp,image/gif" />
+        </div>
+        <div class="entry-actions">
+          <button class="save-edit-btn small" data-id="${id}">Save</button>
+          <button class="secondary small cancel-edit-btn">Cancel</button>
+          ${entry.image_path ? `<button class="danger small remove-photo-btn" data-id="${id}">Remove photo</button>` : ""}
+        </div>
+        <div class="error edit-error"></div>
+      </div>
+    `;
+    container.querySelector(".cancel-edit-btn").addEventListener("click", fetchEntries);
+    container.querySelector(".save-edit-btn").addEventListener("click", () => saveEdit(id, container));
+    const removeBtn = container.querySelector(".remove-photo-btn");
+    if (removeBtn) removeBtn.addEventListener("click", () => removePhoto(id));
+  }
+
+  async function saveEdit(id, container) {
+    const errEl = container.querySelector(".edit-error");
+    errEl.classList.remove("show");
+    const payload = {
+      entry_date: container.querySelector(".edit-date").value,
+      category: container.querySelector(".edit-category").value,
+      note: container.querySelector(".edit-note").value,
+    };
+    try {
+      const res = await apiFetch(`/entries/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(await parseApiError(res));
+
+      const photoInput = container.querySelector(".edit-photo");
+      if (photoInput.files[0]) {
+        await uploadPhoto(id, photoInput.files[0]);
+      }
+      fetchEntries();
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.add("show");
+    }
+  }
+
+  async function removePhoto(id) {
+    try {
+      const res = await apiFetch(`/entries/${id}/image`, { method: "DELETE" });
+      if (!res.ok) throw new Error(await parseApiError(res));
+      fetchEntries();
+    } catch (err) {
+      showFormError(err.message);
+    }
+  }
+
+  async function uploadPhoto(id, file) {
+    const body = new FormData();
+    body.append("file", file);
+    const res = await apiFetch(`/entries/${id}/image`, { method: "POST", body });
+    if (!res.ok) throw new Error(await parseApiError(res));
+    return res.json();
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  async function deleteEntry(id) {
+    try {
+      const res = await apiFetch(`/entries/${id}`, { method: "DELETE" });
+      if (!res.ok && res.status !== 204) throw new Error(await parseApiError(res));
+      fetchEntries();
+    } catch (err) {
+      showFormError(err.message);
+    }
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearFormError();
+
+    const payload = {
+      entry_date: document.getElementById("entry_date").value,
+      category: document.getElementById("category").value,
+      note: document.getElementById("note").value,
+    };
+    const photoFile = document.getElementById("photo").files[0];
+
+    try {
+      const res = await apiFetch("/entries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(await parseApiError(res));
+      const created = await res.json();
+
+      if (photoFile) {
+        await uploadPhoto(created.id, photoFile);
+      }
+
+      document.getElementById("note").value = "";
+      document.getElementById("photo").value = "";
+      fetchEntries();
+    } catch (err) {
+      showFormError(err.message);
+    }
+  });
+
+  [filterCategory, filterFrom, filterTo].forEach(el => el.addEventListener("change", fetchEntries));
+  let searchDebounce;
+  filterQ.addEventListener("input", () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(fetchEntries, 300);
+  });
+  document.getElementById("clear-filters").addEventListener("click", () => {
+    filterQ.value = ""; filterCategory.value = ""; filterFrom.value = ""; filterTo.value = "";
+    fetchEntries();
+  });
+
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightbox-img");
+  function openLightbox(src) {
+    lightboxImg.src = src;
+    lightbox.classList.add("show");
+  }
+  lightbox.addEventListener("click", () => lightbox.classList.remove("show"));
+
+  if (token) fetchEntries();
+</script>
+</body>
+</html>
+
